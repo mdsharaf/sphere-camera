@@ -39,17 +39,22 @@ class _SphereCameraScreenState extends State<SphereCameraScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final controller = _cameraController;
-    if (controller == null || !controller.value.isInitialized) return;
-
-    if (state == AppLifecycleState.inactive) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused) {
       _tracker.stop();
-      controller.dispose();
+      final controller = _cameraController;
       _cameraController = null;
-      _cameraReady = false;
+      if (mounted) {
+        setState(() => _cameraReady = false);
+      } else {
+        _cameraReady = false;
+      }
+      controller?.dispose();
     } else if (state == AppLifecycleState.resumed) {
       _tracker.start();
-      _initCamera();
+      if (_cameraController == null) {
+        _initCamera();
+      }
     }
   }
 

@@ -84,19 +84,40 @@ class OrientationTracker extends ChangeNotifier {
 
     final dt = now.difference(_lastSampleTime!).inMicroseconds / 1e6;
     _lastSampleTime = now;
+
+    // Measure angular change from current smoothed orientation to filter jitter.
+    final smoothDot = (_smoothedOrientation.x * sphereQ.x +
+            _smoothedOrientation.y * sphereQ.y +
+            _smoothedOrientation.z * sphereQ.z +
+            _smoothedOrientation.w * sphereQ.w)
+        .abs()
+        .clamp(0.0, 1.0);
+    final diffRad = 2.0 * math.acos(smoothDot);
+
     if (dt > 0 && dt < 0.5) {
-      final dot = (_orientation.x * sphereQ.x +
+      final rawDot = (_orientation.x * sphereQ.x +
               _orientation.y * sphereQ.y +
               _orientation.z * sphereQ.z +
               _orientation.w * sphereQ.w)
           .abs()
           .clamp(0.0, 1.0);
-      final deltaAngle = 2.0 * math.acos(dot);
-      _angularSpeedRadPerSec = deltaAngle / dt;
+      final rawSpeed = (2.0 * math.acos(rawDot)) / dt;
+      // Low-pass filter angular speed so noise spikes don't break steady hold.
+      _angularSpeedRadPerSec = _angularSpeedRadPerSec * 0.75 + rawSpeed * 0.25;
     }
 
     _orientation = sphereQ;
-    _smoothedOrientation = _nlerp(_smoothedOrientation, sphereQ, 0.28);
+
+    // Deadzone (< 0.25°) prevents micro-tremor jitter when holding still.
+    const deadzoneRad = 0.0044; // ~0.25 degrees
+    if (diffRad < deadzoneRad) {
+      notifyListeners();
+      return;
+    }
+
+    // Adaptive smoothing: heavy damping (0.08) for small jitter, faster (0.30) when panning.
+    final alpha = (0.08 + (diffRad * 2.5)).clamp(0.08, 0.30);
+    _smoothedOrientation = _nlerp(_smoothedOrientation, sphereQ, alpha);
     notifyListeners();
   }
 
