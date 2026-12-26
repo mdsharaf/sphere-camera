@@ -19,7 +19,10 @@ enum StitchStatus {
     'Native OpenCV library is not linked yet. Set OpenCV_DIR in native/CMakeLists.txt.',
   ),
   writeFailed(6, 'Failed to write stitched equirectangular JPEG.'),
-  libraryNotLoaded(7, 'Native libsphere_stitcher library is not bundled in this build.');
+  libraryNotLoaded(
+    7,
+    'Native libsphere_stitcher library is not bundled in this build.',
+  );
 
   const StitchStatus(this.code, this.message);
 
@@ -48,6 +51,7 @@ class StitchResult {
 
 typedef _NativeStitchFn = Int32 Function(
   Pointer<Pointer<Utf8>> framePaths,
+  Pointer<Double> quaternions,
   Int32 frameCount,
   Pointer<Utf8> outputPath,
   Int32 maxInputDim,
@@ -55,6 +59,7 @@ typedef _NativeStitchFn = Int32 Function(
 
 typedef _DartStitchFn = int Function(
   Pointer<Pointer<Utf8>> framePaths,
+  Pointer<Double> quaternions,
   int frameCount,
   Pointer<Utf8> outputPath,
   int maxInputDim,
@@ -64,9 +69,13 @@ typedef _DartStitchFn = int Function(
 /// so heavy OpenCV spherical stitching never blocks the UI thread.
 class NativeStitcher {
   /// Runs spherical stitching in a background isolate.
+  ///
+  /// [quaternions] is an optional flat list of `4 * framePaths.length` doubles
+  /// (`[x, y, z, w]` per frame) used for quaternion-seeded spherical fallback.
   static Future<StitchResult> stitchFrames({
     required List<String> framePaths,
     required String outputPath,
+    List<double>? quaternions,
     int maxInputDim = 2400,
   }) async {
     if (framePaths.length < 2) {
@@ -76,6 +85,7 @@ class NativeStitcher {
     final code = await Isolate.run(
       () => _stitchSync(
         framePaths: framePaths,
+        quaternions: quaternions,
         outputPath: outputPath,
         maxInputDim: maxInputDim,
       ),
@@ -107,6 +117,7 @@ class NativeStitcher {
 
   static int _stitchSync({
     required List<String> framePaths,
+    required List<double>? quaternions,
     required String outputPath,
     required int maxInputDim,
   }) {
@@ -130,9 +141,24 @@ class NativeStitcher {
       for (var i = 0; i < framePaths.length; i++) {
         pathArray[i] = framePaths[i].toNativeUtf8(allocator: arena);
       }
+
+      Pointer<Double> quatPtr = nullptr;
+      if (quaternions != null && quaternions.length == framePaths.length * 4) {
+        quatPtr = arena<Double>(quaternions.length);
+        for (var i = 0; i < quaternions.length; i++) {
+          quatPtr[i] = quaternions[i];
+        }
+      }
+
       final outPtr = outputPath.toNativeUtf8(allocator: arena);
 
-      return stitchFn(pathArray, framePaths.length, outPtr, maxInputDim);
+      return stitchFn(
+        pathArray,
+        quatPtr,
+        framePaths.length,
+        outPtr,
+        maxInputDim,
+      );
     } finally {
       arena.releaseAll();
     }

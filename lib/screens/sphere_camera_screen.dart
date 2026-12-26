@@ -152,16 +152,26 @@ class _SphereCameraScreenState extends State<SphereCameraScreen>
 
     try {
       final manifestFile = await _session.exportSessionManifest();
-      final framePaths = _session.targets
+      final capturedTargets = _session.targets
           .where((t) => t.isCaptured && t.imagePath != null)
-          .map((t) => t.imagePath!)
           .toList();
+      final framePaths = capturedTargets.map((t) => t.imagePath!).toList();
+      final quaternions = <double>[];
+      for (final t in capturedTargets) {
+        final q = t.capturedOrientation;
+        if (q != null) {
+          quaternions.addAll([q.x, q.y, q.z, q.w]);
+        } else {
+          quaternions.addAll([0.0, 0.0, 0.0, 1.0]);
+        }
+      }
 
       if (!mounted) return;
       final startNew = await Navigator.of(context).push<bool>(
         MaterialPageRoute(
           builder: (_) => StitchResultScreen(
             framePaths: framePaths,
+            quaternions: quaternions,
             manifestPath: manifestFile.path,
           ),
         ),

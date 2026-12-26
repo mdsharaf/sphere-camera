@@ -10,9 +10,9 @@ import 'package:vector_math/vector_math_64.dart';
 
 void main() {
   group('SphereMath', () {
-    test('generates 24 unit-length sphere targets', () {
+    test('generates 30 unit-length sphere targets', () {
       final targets = SphereMath.generateSphereTargets();
-      expect(targets.length, 24);
+      expect(targets.length, 30);
       for (final t in targets) {
         expect(t.direction.length, closeTo(1.0, 1e-6));
       }
@@ -146,8 +146,8 @@ void main() {
       );
       expect(beforeTurn.screenX, greaterThan(200.0));
 
-      // Turning camera right = rotating around +Y by -36 deg
-      final turnedRight = Quaternion.axisAngle(Vector3(0, 1, 0), radians(-36));
+      // Turning camera right = rotating around +Y by -30 deg
+      final turnedRight = Quaternion.axisAngle(Vector3(0, 1, 0), radians(-30));
       final afterTurn = SphereMath.projectTarget(
         target: rightTarget,
         cameraOrientation: turnedRight,

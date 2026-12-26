@@ -17,10 +17,12 @@ class StitchResultScreen extends StatefulWidget {
     super.key,
     required this.framePaths,
     required this.manifestPath,
+    this.quaternions,
   });
 
   final List<String> framePaths;
   final String manifestPath;
+  final List<double>? quaternions;
 
   @override
   State<StitchResultScreen> createState() => _StitchResultScreenState();
@@ -50,6 +52,7 @@ class _StitchResultScreenState extends State<StitchResultScreen> {
 
     final result = await NativeStitcher.stitchFrames(
       framePaths: widget.framePaths,
+      quaternions: widget.quaternions,
       outputPath: outputPath,
     );
 

@@ -11,10 +11,11 @@ import '../models/sphere_target.dart';
 /// - +Y: up (zenith)
 /// - -Z: forward (initial camera look direction)
 class SphereMath {
-  /// Generates 24 evenly distributed capture targets covering a full 360°×180° sphere:
-  /// - Horizon (0°): 10 shots (36° apart)
-  /// - Upper (+45°): 6 shots (60° apart)
-  /// - Lower (-45°): 6 shots (60° apart)
+  /// Generates 30 evenly distributed capture targets covering a full 360°×180° sphere
+  /// with ~40% overlap for portrait mobile cameras (~50° H × 68° V FOV):
+  /// - Horizon (0°): 12 shots (30° apart)
+  /// - Upper (+45°): 8 shots (45° apart)
+  /// - Lower (-45°): 8 shots (45° apart)
   /// - Zenith (+90°) & Nadir (-90°): 1 shot each
   static List<SphereTarget> generateSphereTargets() {
     final targets = <SphereTarget>[];
@@ -46,9 +47,9 @@ class SphereMath {
       }
     }
 
-    addRing(0, 10);
-    addRing(45, 6, yawOffsetDeg: 30);
-    addRing(-45, 6, yawOffsetDeg: 30);
+    addRing(0, 12);
+    addRing(45, 8, yawOffsetDeg: 22.5);
+    addRing(-45, 8, yawOffsetDeg: 22.5);
 
     // Zenith
     targets.add(
