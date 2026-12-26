@@ -73,8 +73,7 @@ class _SphereCameraScreenState extends State<SphereCameraScreen>
 
       final controller = CameraController(
         backCamera,
-        // High (~2-3 MP) keeps stitching RAM usage safe on mobile devices.
-        ResolutionPreset.high,
+        ResolutionPreset.veryHigh,
         enableAudio: false,
         imageFormatGroup: ImageFormatGroup.jpeg,
       );

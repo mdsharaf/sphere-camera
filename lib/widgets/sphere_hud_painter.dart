@@ -15,7 +15,7 @@ class SphereHudPainter extends CustomPainter {
     required this.holdProgress,
     required this.isAligned,
     required this.isCapturing,
-    this.verticalFovDeg = 60.0,
+    this.verticalFovDeg = 68.0,
   });
 
   final List<SphereTarget> targets;

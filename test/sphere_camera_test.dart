@@ -131,4 +131,48 @@ void main() {
       );
     });
   });
+
+  group('Directional Tracking', () {
+    test('turning phone right brings right-side target into center', () {
+      final targets = SphereMath.generateSphereTargets();
+      // Target 1 is at yaw = +36 deg (to the right of straight ahead)
+      final rightTarget = targets[1];
+
+      final beforeTurn = SphereMath.projectTarget(
+        target: rightTarget,
+        cameraOrientation: Quaternion.identity(),
+        viewportWidth: 400,
+        viewportHeight: 800,
+      );
+      expect(beforeTurn.screenX, greaterThan(200.0));
+
+      // Turning camera right = rotating around +Y by -36 deg
+      final turnedRight = Quaternion.axisAngle(Vector3(0, 1, 0), radians(-36));
+      final afterTurn = SphereMath.projectTarget(
+        target: rightTarget,
+        cameraOrientation: turnedRight,
+        viewportWidth: 400,
+        viewportHeight: 800,
+      );
+      expect(afterTurn.angularErrorDeg, closeTo(0.0, 1e-2));
+      expect(afterTurn.screenX, closeTo(200.0, 1.0));
+    });
+
+    test('tilting phone up brings upper target into center', () {
+      final targets = SphereMath.generateSphereTargets();
+      // Zenith target is at pitch = +90 deg (directly above)
+      final zenith = targets.firstWhere((t) => t.pitchDeg == 90);
+
+      // Tilting camera up by 90 deg = rotating around +X by +90 deg
+      final tiltedUp = Quaternion.axisAngle(Vector3(1, 0, 0), radians(90));
+      final afterTilt = SphereMath.projectTarget(
+        target: zenith,
+        cameraOrientation: tiltedUp,
+        viewportWidth: 400,
+        viewportHeight: 800,
+      );
+      expect(afterTilt.angularErrorDeg, closeTo(0.0, 1e-2));
+      expect(afterTilt.screenY, closeTo(400.0, 1.0));
+    });
+  });
 }

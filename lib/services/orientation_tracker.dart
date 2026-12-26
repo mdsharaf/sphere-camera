@@ -60,6 +60,12 @@ class OrientationTracker extends ChangeNotifier {
     }
   }
 
+  /// Converts a raw Android rotation vector quaternion into our Y-up world
+  /// convention (+X right, +Y up, -Z forward).
+  static Quaternion convertAndroidQuaternion(Quaternion rawQ) {
+    return (_androidToSphereWorld * rawQ)..normalize();
+  }
+
   void _onNativeRotationVector(dynamic event) {
     if (event is! List || event.length < 4) return;
     final now = DateTime.now();
@@ -71,7 +77,7 @@ class OrientationTracker extends ChangeNotifier {
       (event[3] as num).toDouble(),
     )..normalize();
 
-    final sphereQ = (_androidToSphereWorld * rawQ)..normalize();
+    final sphereQ = convertAndroidQuaternion(rawQ);
 
     if (!_hasInitialSample) {
       _hasInitialSample = true;
@@ -108,16 +114,15 @@ class OrientationTracker extends ChangeNotifier {
 
     _orientation = sphereQ;
 
-    // Deadzone (< 0.25°) prevents micro-tremor jitter when holding still.
-    const deadzoneRad = 0.0044; // ~0.25 degrees
-    if (diffRad < deadzoneRad) {
+    // Tiny deadzone (< 0.12°) only when completely still; instant tracking when panning
+    // so world-locked dots stay glued to the real world without dragging.
+    const deadzoneRad = 0.0021; // ~0.12 degrees
+    if (diffRad < deadzoneRad && _angularSpeedRadPerSec < 0.05) {
       notifyListeners();
       return;
     }
 
-    // Adaptive smoothing: heavy damping (0.08) for small jitter, faster (0.30) when panning.
-    final alpha = (0.08 + (diffRad * 2.5)).clamp(0.08, 0.30);
-    _smoothedOrientation = _nlerp(_smoothedOrientation, sphereQ, alpha);
+    _smoothedOrientation = sphereQ.clone();
     notifyListeners();
   }
 

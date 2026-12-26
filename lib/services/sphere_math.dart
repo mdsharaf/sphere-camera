@@ -82,8 +82,8 @@ class SphereMath {
     double verticalFovDeg = 60.0,
   }) {
     // Transform world-space target direction into camera-local space.
-    final invOrientation = cameraOrientation.conjugated();
-    final localDir = invOrientation.rotated(target.direction.clone())..normalize();
+    final localDir = cameraOrientation.rotated(target.direction.clone())
+      ..normalize();
 
     // Camera looks along -Z in local space.
     final forwardDot = (-localDir.z).clamp(-1.0, 1.0);

@@ -49,9 +49,16 @@ int32_t stitch_sphere_frames(
 
   cv::Ptr<cv::Stitcher> stitcher =
       cv::Stitcher::create(cv::Stitcher::PANORAMA);
+  stitcher->setFeaturesFinder(cv::ORB::create(3000));
+  stitcher->setPanoConfidenceThresh(0.65);
+  stitcher->setCompositingResol(cv::Stitcher::ORIG_RESOL);
   stitcher->setWarper(cv::makePtr<cv::SphericalWarper>());
-  stitcher->setWaveCorrection(true);
-  stitcher->setWaveCorrectKind(cv::detail::WAVE_CORRECT_HORIZ);
+  // Wave correction can distort partial or upward-angled indoor captures.
+  const bool useWaveCorrection = frame_count >= 6;
+  stitcher->setWaveCorrection(useWaveCorrection);
+  if (useWaveCorrection) {
+    stitcher->setWaveCorrectKind(cv::detail::WAVE_CORRECT_HORIZ);
+  }
 
   cv::Mat panorama;
   cv::Stitcher::Status status = stitcher->stitch(images, panorama);
@@ -72,7 +79,19 @@ int32_t stitch_sphere_frames(
       return STITCH_ERR_NOT_ENOUGH_FEATURES;
   }
 
-  std::vector<int> jpeg_params = {cv::IMWRITE_JPEG_QUALITY, 92};
+  // Auto-crop empty pure-black outer margins so partial panoramas look clean.
+  cv::Mat gray;
+  cv::cvtColor(panorama, gray, cv::COLOR_BGR2GRAY);
+  cv::Mat nonZero;
+  cv::findNonZero(gray > 2, nonZero);
+  if (!nonZero.empty()) {
+    cv::Rect bounds = cv::boundingRect(nonZero);
+    if (bounds.width > 64 && bounds.height > 64) {
+      panorama = panorama(bounds).clone();
+    }
+  }
+
+  std::vector<int> jpeg_params = {cv::IMWRITE_JPEG_QUALITY, 98};
   if (!cv::imwrite(output_path, panorama, jpeg_params)) {
     return STITCH_ERR_WRITE_FAILED;
   }

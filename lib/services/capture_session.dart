@@ -53,14 +53,13 @@ class CaptureSession extends ChangeNotifier {
     }
 
     final currentTime = now ?? DateTime.now();
-    final invOrientation = orientation.conjugated();
 
     SphereTarget? closest;
     var bestErrorDeg = double.infinity;
 
     for (final target in _targets) {
       if (target.isCaptured) continue;
-      final localDir = invOrientation.rotated(target.direction.clone())
+      final localDir = orientation.rotated(target.direction.clone())
         ..normalize();
       final dot = (-localDir.z).clamp(-1.0, 1.0);
       final errorDeg = degrees(math.acos(dot));

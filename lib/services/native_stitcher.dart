@@ -67,7 +67,7 @@ class NativeStitcher {
   static Future<StitchResult> stitchFrames({
     required List<String> framePaths,
     required String outputPath,
-    int maxInputDim = 1600,
+    int maxInputDim = 2400,
   }) async {
     if (framePaths.length < 2) {
       return const StitchResult(status: StitchStatus.invalidArgs);
