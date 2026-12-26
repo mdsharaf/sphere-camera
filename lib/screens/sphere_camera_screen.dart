@@ -250,9 +250,20 @@ class _SphereCameraScreenState extends State<SphereCameraScreen>
                           label:
                               '${_session.capturedCount} / ${_session.totalCount}',
                         ),
-                        const _PillBadge(
-                          icon: Icons.threesixty,
-                          label: 'Pivot around lens',
+                        Text(
+                          _session.isCapturing
+                              ? 'Capturing...'
+                              : _session.alignedTarget != null
+                                  ? 'Hold steady...'
+                                  : 'Align dot in circle',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            shadows: [
+                              Shadow(blurRadius: 6, color: Colors.black87),
+                            ],
+                          ),
                         ),
                         IconButton.filledTonal(
                           tooltip: 'Recenter horizon',
