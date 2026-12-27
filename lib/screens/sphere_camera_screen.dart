@@ -26,6 +26,7 @@ class _SphereCameraScreenState extends State<SphereCameraScreen>
 
   bool _cameraReady = false;
   bool _exposureLocked = false;
+  bool _showShutterFlash = false;
   String? _errorMessage;
 
   @override
@@ -132,6 +133,15 @@ class _SphereCameraScreenState extends State<SphereCameraScreen>
         imagePath: file.path,
         orientation: _tracker.orientation,
       );
+
+      // Brief flash + haptic cue so the user knows it's safe to move to the next dot.
+      if (mounted) {
+        setState(() => _showShutterFlash = true);
+        unawaited(HapticFeedback.selectionClick());
+        Future<void>.delayed(const Duration(milliseconds: 120), () {
+          if (mounted) setState(() => _showShutterFlash = false);
+        });
+      }
 
       if (_session.isComplete && mounted) {
         await HapticFeedback.mediumImpact();
@@ -247,6 +257,15 @@ class _SphereCameraScreenState extends State<SphereCameraScreen>
             },
           ),
 
+          // 2b. Brief white shutter flash after capture completes
+          IgnorePointer(
+            child: AnimatedOpacity(
+              opacity: _showShutterFlash ? 0.45 : 0.0,
+              duration: const Duration(milliseconds: 100),
+              child: const ColoredBox(color: Colors.white),
+            ),
+          ),
+
           // 3. Top Status Bar
           SafeArea(
             child: Align(
@@ -266,7 +285,7 @@ class _SphereCameraScreenState extends State<SphereCameraScreen>
                         ),
                         Text(
                           _session.isCapturing
-                              ? 'Capturing...'
+                              ? 'Hold still — capturing...'
                               : _session.alignedTarget != null
                                   ? 'Hold steady...'
                                   : 'Align dot in circle',

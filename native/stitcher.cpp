@@ -149,10 +149,10 @@ int32_t stitch_sphere_frames(
   stitcher->setCompositingResol(cv::Stitcher::ORIG_RESOL);
   stitcher->setWarper(cv::makePtr<cv::SphericalWarper>());
   stitcher->setExposureCompensator(
-      cv::makePtr<cv::detail::BlocksGainCompensator>());
+      cv::makePtr<cv::detail::GainCompensator>());
   stitcher->setSeamFinder(
       cv::makePtr<cv::detail::GraphCutSeamFinder>(
-          cv::detail::GraphCutSeamFinderBase::COST_COLOR));
+          cv::detail::GraphCutSeamFinderBase::COST_COLOR_GRAD));
   stitcher->setBlender(
       cv::detail::Blender::createDefault(cv::detail::Blender::MULTI_BAND, false));
 

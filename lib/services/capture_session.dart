@@ -14,8 +14,8 @@ import 'sphere_math.dart';
 class CaptureSession extends ChangeNotifier {
   CaptureSession({
     this.alignmentThresholdDeg = 3.0,
-    this.maxAngularSpeedRadPerSec = 0.25,
-    this.dwellDuration = const Duration(milliseconds: 280),
+    this.maxAngularSpeedRadPerSec = 0.10,
+    this.dwellDuration = const Duration(milliseconds: 380),
   }) : _targets = SphereMath.generateSphereTargets();
 
   final double alignmentThresholdDeg;
